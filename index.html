@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Listing Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#17324d">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eeeb;--card:#fff;--ink:#17324d;--mut:#566a7c;--tag:#ffd43b;--line:#c5d0ca}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c29;--card:#192b3c;--ink:#eef4f1;--mut:#9fb2c0;--line:#31475a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:1.9rem;font-weight:800;margin:0 0 12px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);border-block:2px solid var(--ink);padding:10px 0;margin-bottom:14px;gap:8px}
+.sum b{display:block;font-size:1.15rem}.sum span,small{color:var(--mut);font-size:.82rem}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+input,select,textarea{width:100%}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1;padding:8px 2px}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.item{background:var(--card);border-radius:10px;padding:12px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start;overflow-wrap:anywhere}
+.tag{background:var(--tag);color:#17324d;font-weight:800;padding:4px 10px 4px 18px;white-space:nowrap;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
+.sold .tag{background:#c92a2a;color:#fff}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.act button,.act a{padding:6px 12px;font-size:.9rem;color:var(--ink)}
+.add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:var(--tag);color:#17324d;border:0;padding:14px 32px;border-radius:40px;box-shadow:0 4px 14px #0005}
+dialog{width:min(94vw,480px);background:var(--bg);color:var(--ink);border:0;border-radius:14px;padding:18px}
+dialog::backdrop{background:#0009}
+label{display:block;margin-bottom:8px;font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.backup{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Listing Tracker</h1>
+<div class="sum">
+<div><b id="sActive"></b><span id="sCount"></span></div>
+<div><b id="sSold"></b><span>Sales</span></div>
+<div><b id="sProfit"></b><span>Profit</span></div>
+</div>
+<input id="q" type="search" placeholder="Search listings" aria-label="Search listings">
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="backup">
+<button id="exp">Save backup</button>
+<button id="imp">Restore backup</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<small>Your listings are stored only on this phone. Save a backup now and then.</small>
+</main>
+<button class="add" id="add">Add listing</button>
+<dialog id="dlg">
+<form id="form">
+<label>Item<input name="title" required></label>
+<div class="two">
+<label>Asking price (R)<input name="price" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+<label>Your cost (R)<input name="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Status<select name="status"><option>Active</option><option>Pending</option><option>Sold</option></select></label>
+<label>Sold for (R)<input name="soldFor" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Date listed<input name="listed" type="date" required></label>
+<label>Date sold<input name="soldOn" type="date"></label>
+</div>
+<label>Listing link<input name="link" type="url" placeholder="https://"></label>
+<label>Buyer and notes<textarea name="notes" rows="2"></textarea></label>
+<div class="act"><button>Save listing</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
+</form>
+</dialog>
+<script>
+const KEY='fbm-listings',$=id=>document.getElementById(id),form=$('form'),F=form.elements;
+let items=[],filter='All',editing=null;
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('Could not save on this device.')}render()};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const R=n=>'R '+Math.round(n).toLocaleString('en-ZA');
+const got=i=>Number(i.soldFor!==''&&i.soldFor!=null?i.soldFor:i.price)||0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function render(){
+ const live=items.filter(i=>i.status!=='Sold'),sold=items.filter(i=>i.status==='Sold');
+ $('sActive').textContent=R(live.reduce((a,i)=>a+Number(i.price),0));
+ $('sCount').textContent=live.length+' unsold';
+ $('sSold').textContent=R(sold.reduce((a,i)=>a+got(i),0));
+ $('sProfit').textContent=R(sold.reduce((a,i)=>a+got(i)-(Number(i.cost)||0),0));
+ $('tabs').innerHTML=['All','Active','Pending','Sold'].map(t=>`<button aria-pressed="${t===filter}" data-f="${t}">${t}</button>`).join('');
+ const q=$('q').value.toLowerCase();
+ const show=items.filter(i=>(filter==='All'||i.status===filter)&&(i.title+' '+i.notes).toLowerCase().includes(q)).sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
+ $('list').innerHTML=show.map(i=>{
+  const s=i.status==='Sold',days=Math.max(0,Math.round((new Date((s&&i.soldOn)||today())-new Date(i.listed))/864e5))||0;
+  return `<div class="item ${s?'sold':''}"><div class="top"><b>${esc(i.title)}</b><span class="tag">${R(s?got(i):i.price)}</span></div>
+  <small>${esc(i.status)}, ${days} ${days===1?'day':'days'} ${s?'to sell':'listed'}${i.notes?'<br>'+esc(i.notes):''}</small>
+  <div class="act"><button data-edit="${esc(i.id)}">Edit</button>${s?'':`<button data-sold="${esc(i.id)}">Mark sold</button>`}${/^https?:/i.test(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open listing</a>`:''}</div></div>`}).join('')
+  ||`<p>${items.length?'No listings match.':'No listings yet. Tap “Add listing” to start.'}</p>`;
+}
+function open(i){
+ editing=i;form.reset();
+ if(i)for(const k in i){if(F[k])F[k].value=i[k]}else F.listed.value=today();
+ $('del').hidden=!i;$('dlg').showModal();
+}
+$('add').onclick=()=>open(null);
+$('cancel').onclick=()=>$('dlg').close();
+$('del').onclick=()=>{if(confirm('Delete this listing?')){items=items.filter(x=>x!==editing);$('dlg').close();save()}};
+form.onsubmit=e=>{
+ e.preventDefault();
+ const d=Object.fromEntries(new FormData(form));
+ if(d.status==='Sold'&&!d.soldOn)d.soldOn=today();
+ if(editing)Object.assign(editing,d);else items.push({id:String(Date.now()),...d});
+ $('dlg').close();save();
+};
+$('q').oninput=render;
+$('tabs').onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;render()}};
+$('list').onclick=e=>{
+ const {edit,sold}=e.target.dataset,i=items.find(x=>x.id===(edit||sold));
+ if(!i)return;
+ if(edit)return open(i);
+ const p=prompt('Sold for how much (R)?',i.price);
+ if(p===null)return;
+ const n=Number(p.replace(/[R\s]/gi,'').replace(',','.'));
+ if(!(n>=0))return alert('Enter a number, for example 250.');
+ Object.assign(i,{status:'Sold',soldFor:String(n),soldOn:today()});save();
+};
+$('exp').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));
+ a.download='listings-backup-'+today()+'.json';a.click();
+};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ try{
+  const d=JSON.parse(await e.target.files[0].text());
+  if(!Array.isArray(d)||!d.every(x=>x&&x.id&&x.title))throw 0;
+  if(confirm('Replace your current listings with this backup?')){items=d;save()}
+ }catch(err){alert('That file is not a listings backup.')}
+ e.target.value='';
+};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
