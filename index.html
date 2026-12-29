@@ -1,164 +1,176 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Listing Tracker</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#17324d">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#4c2fd0">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Sora:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#e9eeeb;--card:#fff;--ink:#17324d;--mut:#566a7c;--tag:#ffd43b;--line:#c5d0ca}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c29;--card:#192b3c;--ink:#eef4f1;--mut:#9fb2c0;--line:#31475a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);text-align:center;font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
-h1{font-size:1.9rem;font-weight:800;margin:0 0 12px}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);border-block:2px solid var(--ink);padding:10px 0;margin-bottom:14px;gap:8px}
-.sum b{display:block;font-size:1.15rem}.sum span,small{color:var(--mut);font-size:.82rem}
-input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
-input,select,textarea{width:100%}
-input,select,textarea,button{text-align:center;text-align-last:center}
-[hidden]{display:none!important}
-.blocks{display:grid;gap:12px}
-.blocks a{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:18px;font-size:1.4rem;font-weight:800;color:var(--ink);text-decoration:none}
-.blocks span{display:block;font-size:.95rem;font-weight:400;color:var(--mut)}
-.back{display:inline-block;color:var(--ink);font-weight:600;padding:8px}
-button{cursor:pointer;font-weight:600}
-:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
-.item{background:var(--card);border-radius:10px;padding:12px;margin-bottom:10px}
-.top{display:flex;flex-direction:column;align-items:center;gap:6px;overflow-wrap:anywhere}
-.tag{background:var(--tag);color:#17324d;font-weight:800;padding:4px 10px 4px 18px;white-space:nowrap;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
-.sold .tag{background:#c92a2a;color:#fff}
-.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;justify-content:center}.act button,.act a{padding:6px 12px;font-size:.9rem;color:var(--ink)}
-.add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:var(--tag);color:#17324d;border:0;padding:14px 32px;border-radius:40px;box-shadow:0 4px 14px #0005}
-dialog{width:min(94vw,480px);background:var(--bg);color:var(--ink);border:0;border-radius:14px;padding:18px}
-dialog::backdrop{background:#0009}
-label{display:block;margin-bottom:8px;font-size:.9rem}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.backup{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap;justify-content:center}
-</style>
-</head>
-<body>
+:root{color-scheme:light;--bg:#f5f3ff;--card:#fff;--ink:#1e1b3a;--mut:#656183;--line:#d9d3f5;--acc:#4c2fd0;--up:#12813f;--down:#c92a2a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121022;--card:#1e1b36;--ink:#f1efff;--mut:#a9a4c9;--line:#37325c;--up:#4ade80;--down:#ff6b6b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Manrope,system-ui,sans-serif;text-align:center;touch-action:pan-y}
+main{max-width:560px;margin:auto;padding:0 12px 110px}
+h1,h2,.block,.sum b{font-family:Sora,system-ui,sans-serif}
+header{background:var(--acc);color:#fff;margin:0 -12px 14px;padding:calc(18px + env(safe-area-inset-top)) 12px 16px;border-radius:0 0 24px 24px}
+header img{width:84px;border-radius:20px;border:2px solid #fff5}h1{margin:6px 0 0;font-size:1.6rem}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum div,.block,.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.sum b{display:block}.sum span,small,.block span{color:var(--mut);font-size:.8rem}
+.blocks{display:grid;gap:10px}.block{display:block;color:var(--ink);text-decoration:none;font-size:1.3rem;padding:16px}.block span{display:block;font-family:Manrope,sans-serif}
+a{color:var(--ink)}.link{display:inline-block;padding:12px;font-weight:600}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;text-align:center;text-align-last:center}
+button{font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.grid p{grid-column:1/-1}
+.tile{padding:5px;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.tile button,.tile select{padding:6px 2px;font-size:.8rem}
+.tile .pic{position:relative;padding:0;aspect-ratio:1;overflow:hidden;background:var(--bg)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic em{position:absolute;left:4px;bottom:4px;background:var(--acc);color:#fff;border-radius:20px;padding:2px 8px;font-size:.7rem;font-style:normal}
+.backup{margin-top:75vh;display:grid;gap:8px}
+#add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:auto;padding:14px 34px;border-radius:40px;background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px #0006}
+dialog{width:min(92vw,420px);background:var(--bg);color:var(--ink);border:0;border-radius:18px;padding:16px;text-align:center}dialog::backdrop{background:#000a}
+label{display:block;margin-bottom:8px}label.check{display:flex;justify-content:center;gap:8px}.check input{width:20px}
+.row{display:flex;gap:6px}
+#splash{position:fixed;inset:0;z-index:9;background:#4c2fd0;display:grid;place-items:center;animation:out .3s 1.1s forwards}#splash img{width:180px}
+@keyframes out{to{opacity:0;visibility:hidden}}
+</style></head><body>
+<div id="splash"><img src="icon-512.png" alt="Listing Tracker"></div>
 <main>
-<h1 class="home">Listing Tracker</h1>
-<div class="sum home">
-<div><b id="sActive"></b><span id="sCount"></span></div>
-<div><b id="sSold"></b><span>Sales</span></div>
-<div><b id="sProfit"></b><span>Profit</span></div>
-</div>
-<nav class="blocks home">
-<a href="#listings">Listings<span id="nListings"></span></a>
-<a href="#sold">Sold<span id="nSold"></span></a>
-<a href="#stock">Stock<span id="nStock"></span></a>
+<div id="home">
+<header><img src="icon-192.png" alt=""><h1>Listing Tracker</h1></header>
+<div class="sum"><div><b id="sUn"></b><span>Unsold</span></div><div><b id="sSold"></b><span>Sales</span></div><div><b id="sProfit"></b><span>Profit</span></div></div>
+<nav class="blocks">
+<a class="block" href="#listings">Listings<span id="nListing"></span></a>
+<a class="block" href="#live">Live<span id="nLive"></span></a>
+<a class="block" href="#sold">Sold<span id="nSold"></span></a>
 </nav>
+<a class="link" href="#accounts">Swipe left for Accounts ›</a>
+<div class="backup"><button id="exp">Save backup</button><button id="imp">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden><small>Everything is stored only on this phone.</small></div>
+</div>
 <section id="page" hidden>
-<a class="back" href="#">Back</a>
+<a class="link" id="back" href="#">‹ Back</a>
 <h2 id="heading"></h2>
+<form id="accForm"><input id="accName" placeholder="Account name" maxlength="30" required><p><button>Add account</button></p></form>
 <input id="q" type="search" placeholder="Search" aria-label="Search">
 <div id="list"></div>
+<p><button id="rm">Remove this account</button></p>
 </section>
-<div class="backup home">
-<button id="exp">Save backup</button>
-<button id="imp">Restore backup</button>
-<input id="file" type="file" accept=".json,application/json" hidden>
-</div>
-<small class="home">Your listings are stored only on this phone. Save a backup now and then.</small>
 </main>
-<button class="add" id="add">Add listing</button>
-<dialog id="dlg">
-<form id="form">
-<label>Item<input name="title" required></label>
-<div class="two">
-<label>Asking price (R)<input name="price" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+<button id="add">Add listing</button>
+<dialog id="dlg"><form id="form">
+<label>Photo<input name="photo" type="file" accept="image/*"></label>
+<label>Item name<input name="title" required></label>
+<label>Price (R)<input name="price" type="number" min="0" step="0.01" inputmode="decimal" required></label>
 <label>Your cost (R)<input name="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
-<label>Status<select name="status"><option>Active</option><option>Pending</option><option>Sold</option><option>Stock</option></select></label>
-<label>Sold for (R)<input name="soldFor" type="number" min="0" step="0.01" inputmode="decimal"></label>
-<label>Date listed<input name="listed" type="date" required></label>
-<label>Date sold<input name="soldOn" type="date"></label>
-</div>
-<label>Listing link<input name="link" type="url" placeholder="https://"></label>
-<label>Buyer and notes<textarea name="notes" rows="2"></textarea></label>
-<div class="act"><button>Save listing</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
-</form>
-</dialog>
+<label>Status<select name="status"><option>Listing</option><option>Live</option><option>Sold</option></select></label>
+<label id="soldWrap">Sold for (R)<input name="soldFor" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label class="check"><input name="stock" type="checkbox">Has stock</label>
+<div class="row"><button>Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
+</form></dialog>
 <script>
-const KEY='fbm-listings',$=id=>document.getElementById(id),form=$('form'),F=form.elements;
-let items=[],editing=null;
-try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('Could not save on this device.')}render()};
-const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const $=id=>document.getElementById(id),form=$('form'),F=form.elements;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const fix=l=>l.map(i=>{if(i.status==='Stock')i.stock=true;i.status={Active:'Live',Pending:'Live',Stock:'Listing'}[i.status]||i.status;return i});
+let items=fix(read('fbm-listings')),accounts=read('fbm-accounts'),editing=null,sx=0,sy=0;
+const save=()=>{try{localStorage.setItem('fbm-listings',JSON.stringify(items));localStorage.setItem('fbm-accounts',JSON.stringify(accounts))}catch(e){alert('Storage is full, so this change was not saved. Save a backup and delete old items.')}render()};
 const R=n=>'R '+Math.round(n).toLocaleString('en-ZA');
-const got=i=>Number(i.soldFor!==''&&i.soldFor!=null?i.soldFor:i.price)||0;
+const got=i=>Number(i.soldFor||i.soldFor===0?i.soldFor:i.price)||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const PAGES={listings:'Listings',sold:'Sold',stock:'Stock'};
-const pageNow=()=>PAGES[location.hash.slice(1)]?location.hash.slice(1):'';
-const group=i=>i.status==='Sold'?'sold':i.status==='Stock'?'stock':'listings';
+const hash=()=>location.hash.slice(1);
+function tile(i,page){
+ const id=esc(i.id),edit=page==='listings'||page==='live';
+ const pic=/^data:image\//.test(i.img)?`<img src="${esc(i.img)}" alt="">`:'No photo';
+ const acc=accounts.length?`<select data-acc="${id}" aria-label="Account"><option value="">+ Account</option>${accounts.map(a=>`<option ${a===i.account?'selected':''}>${esc(a)}</option>`).join('')}</select>`:`<a href="#accounts"><small>+ Add account</small></a>`;
+ return `<div class="tile"><button class="pic" ${edit?`data-edit="${id}"`:''}>${pic}${i.stock?'<em>In stock</em>':''}</button><b>${esc(i.title)}</b>
+ <small>${i.status==='Sold'?'Sold '+R(got(i)):R(i.price)}</small>
+ ${page==='listings'?`<button data-live="${id}">Go live</button>${acc}`:''}
+ ${page==='live'?`<button data-sell="${id}">Sold</button>${acc}`:''}
+ ${page==='sold'?`<button data-restore="${id}">Restore</button>`:''}</div>`;
+}
 function render(){
- const live=items.filter(i=>i.status!=='Sold'),sold=items.filter(i=>i.status==='Sold');
- $('sActive').textContent=R(live.reduce((a,i)=>a+Number(i.price),0));
- $('sCount').textContent=live.length+' unsold';
+ const h=hash(),name=h.startsWith('acc-')?accounts[+h.slice(4)]:undefined;
+ const page=name!==undefined?'acc':['listings','live','sold','accounts'].includes(h)?h:'';
+ const sold=items.filter(i=>i.status==='Sold');
+ const profit=sold.reduce((a,i)=>a+got(i)-(Number(i.cost)||0),0);
+ $('sUn').textContent=R(items.filter(i=>i.status!=='Sold').reduce((a,i)=>a+Number(i.price),0));
  $('sSold').textContent=R(sold.reduce((a,i)=>a+got(i),0));
- $('sProfit').textContent=R(sold.reduce((a,i)=>a+got(i)-(Number(i.cost)||0),0));
- const page=pageNow();
- document.querySelectorAll('.home').forEach(e=>e.hidden=!!page);
- $('page').hidden=!page;
- $('heading').textContent=PAGES[page]||'';
- for(const p in PAGES)$('n'+PAGES[p]).textContent=items.filter(i=>group(i)===p).length;
- const q=$('q').value.toLowerCase();
- const show=items.filter(i=>group(i)===page&&(i.title+' '+i.notes).toLowerCase().includes(q)).sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
- $('list').innerHTML=show.map(i=>{
-  const s=i.status==='Sold',days=Math.max(0,Math.round((new Date((s&&i.soldOn)||today())-new Date(i.listed))/864e5))||0;
-  return `<div class="item ${s?'sold':''}"><div class="top"><b>${esc(i.title)}</b><span class="tag">${R(s?got(i):i.price)}</span></div>
-  <small>${i.status==='Stock'?'Not listed yet':`${esc(i.status)}, ${days} ${days===1?'day':'days'} ${s?'to sell':'listed'}`}${i.notes?'<br>'+esc(i.notes):''}</small>
-  <div class="act"><button data-edit="${esc(i.id)}">Edit</button>${i.status==='Stock'?`<button data-list="${esc(i.id)}">Mark listed</button>`:''}${s?'':`<button data-sold="${esc(i.id)}">Mark sold</button>`}${/^https?:/i.test(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open listing</a>`:''}</div></div>`}).join('')
-  ||`<p>${q?'Nothing matches.':'Nothing here yet. Tap “Add listing” to start.'}</p>`;
+ $('sProfit').textContent=R(profit);
+ $('sProfit').style.color=profit>0?'var(--up)':profit<0?'var(--down)':'';
+ for(const s of['Listing','Live','Sold'])$('n'+s).textContent=items.filter(i=>i.status===s).length;
+ $('home').hidden=!!page;$('page').hidden=!page;
+ $('add').hidden=page==='accounts'||page==='acc';
+ $('accForm').hidden=page!=='accounts';$('q').hidden=page==='accounts';$('rm').hidden=page!=='acc';
+ $('back').href=page==='acc'?'#accounts':'#';
+ $('heading').textContent=page==='acc'?name:{listings:'Listings',live:'Live',sold:'Sold',accounts:'Accounts'}[page]||'';
+ $('list').className=page==='accounts'?'blocks':'grid';
+ if(page==='accounts'){
+  $('list').innerHTML=accounts.map((a,k)=>{const m=s=>items.filter(i=>i.account===a&&i.status===s).length;return `<a class="block" href="#acc-${k}">${esc(a)}<span>${m('Live')} live, ${m('Sold')} sold</span></a>`}).join('');
+  return;
+ }
+ const q=$('q').value.toLowerCase(),want={listings:'Listing',live:'Live',sold:'Sold'}[page];
+ const show=items.filter(i=>(page==='acc'?i.account===name&&i.status!=='Listing':i.status===want)&&String(i.title).toLowerCase().includes(q));
+ $('list').innerHTML=show.reverse().map(i=>tile(i,page)).join('')||'<p>Nothing here yet.</p>';
 }
-function open(i){
+const soldBox=()=>{const s=F.status.value==='Sold';$('soldWrap').hidden=!s;if(s&&F.soldFor.value==='')F.soldFor.value=F.price.value};
+F.status.onchange=F.price.onchange=soldBox;
+function openForm(i,status){
  editing=i;form.reset();
- if(i)for(const k in i){if(F[k])F[k].value=i[k]}else{F.listed.value=today();F.status.value={sold:'Sold',stock:'Stock'}[pageNow()]||'Active'}
- $('del').hidden=!i;$('dlg').showModal();
+ if(i){for(const k of['title','price','cost','soldFor'])F[k].value=i[k]??'';F.stock.checked=!!i.stock}
+ F.status.value=status||(i?i.status:{live:'Live',sold:'Sold'}[hash()]||'Listing');
+ soldBox();$('del').hidden=!i;$('dlg').showModal();
 }
-$('add').onclick=()=>open(null);
+async function shrink(f){
+ const b=await createImageBitmap(f),k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');
+ c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.7);
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const target=editing,f=F.photo.files[0],s=F.status.value;
+ const d={title:F.title.value.trim(),price:F.price.value,cost:F.cost.value,status:s,soldFor:s==='Sold'?F.soldFor.value||F.price.value:'',stock:F.stock.checked};
+ if(f)try{d.img=await shrink(f)}catch(x){alert('That photo could not be read.')}
+ if(!$('dlg').open)return;
+ $('dlg').close();
+ if(target)Object.assign(target,d);else items.push({id:String(Date.now()),account:'',...d});
+ save();
+};
+$('add').onclick=()=>openForm(null);
 $('cancel').onclick=()=>$('dlg').close();
 $('del').onclick=()=>{if(confirm('Delete this listing?')){items=items.filter(x=>x!==editing);$('dlg').close();save()}};
-form.onsubmit=e=>{
- e.preventDefault();
- const d=Object.fromEntries(new FormData(form));
- if(d.status==='Sold'&&!d.soldOn)d.soldOn=today();
- if(editing)Object.assign(editing,d);else items.push({id:String(Date.now()),...d});
- $('dlg').close();save();
+$('list').onclick=e=>{
+ const el=e.target.closest('button');if(!el)return;
+ const d=el.dataset,i=items.find(x=>x.id===(d.edit||d.live||d.sell||d.restore));
+ if(!i)return;
+ if(d.edit)return openForm(i);
+ if(d.sell)return openForm(i,'Sold');
+ if(d.live)i.status='Live';
+ if(d.restore){i.status='Listing';i.soldFor=''}
+ save();
 };
+$('list').onchange=e=>{const i=items.find(x=>x.id===e.target.dataset.acc);if(i){i.account=e.target.value;save()}};
+$('accForm').onsubmit=e=>{e.preventDefault();const n=$('accName').value.trim();if(n&&!accounts.includes(n))accounts.push(n);$('accName').value='';save()};
+$('rm').onclick=()=>{const n=accounts[+hash().slice(4)];if(confirm('Remove the account '+n+'? Its listings stay.')){accounts=accounts.filter(a=>a!==n);items.forEach(i=>{if(i.account===n)i.account=''});location.hash='accounts';save()}};
 $('q').oninput=render;
 onhashchange=()=>{$('q').value='';render();scrollTo(0,0)};
-$('list').onclick=e=>{
- const {edit,sold,list}=e.target.dataset,i=items.find(x=>x.id===(edit||sold||list));
- if(!i)return;
- if(edit)return open(i);
- if(list){Object.assign(i,{status:'Active',listed:today()});return save()}
- const p=prompt('Sold for how much (R)?',i.price);
- if(p===null)return;
- const n=Number(p.replace(/[R\s]/gi,'').replace(',','.'));
- if(!(n>=0))return alert('Enter a number, for example 250.');
- Object.assign(i,{status:'Sold',soldFor:String(n),soldOn:today()});save();
+ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
+ontouchend=e=>{
+ const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,h=hash();
+ if($('dlg').open||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
+ if(dx<0&&!h)location.hash='accounts';else if(dx>0&&h)location.hash=h.startsWith('acc-')?'accounts':'';
 };
-$('exp').onclick=()=>{
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));
- a.download='listings-backup-'+today()+'.json';a.click();
-};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({items,accounts})],{type:'application/json'}));a.download='listings-backup-'+Date.now()+'.json';a.click()};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  try{
-  const d=JSON.parse(await e.target.files[0].text());
-  if(!Array.isArray(d)||!d.every(x=>x&&x.id&&x.title))throw 0;
-  if(confirm('Replace your current listings with this backup?')){items=d;save()}
- }catch(err){alert('That file is not a listings backup.')}
+  const d=JSON.parse(await e.target.files[0].text()),l=Array.isArray(d)?d:d.items;
+  if(!l.every(x=>x&&x.id&&x.title))throw 0;
+  if(confirm('Replace your current listings with this backup?')){items=fix(l);accounts=d.accounts||[];save()}
+ }catch(x){alert('That file is not a listings backup.')}
  e.target.value='';
 };
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
-</body>
-</html>
+</script></body></html>
