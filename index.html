@@ -34,6 +34,7 @@ button{font-weight:600;cursor:pointer}
 dialog{width:min(92vw,420px);background:var(--bg);color:var(--ink);border:0;border-radius:18px;padding:16px;text-align:center}dialog::backdrop{background:#000a}
 label{display:block;margin-bottom:8px}label.check{display:flex;justify-content:center;gap:8px}.check input{width:20px}
 .row{display:flex;gap:6px}
+#opts [aria-pressed=true]{background:var(--acc);color:#fff}
 #splash{position:fixed;inset:0;z-index:9;background:#4c2fd0;display:grid;place-items:center;animation:out .3s 1.1s forwards}#splash img{width:180px}
 @keyframes out{to{opacity:0;visibility:hidden}}
 </style></head><body>
@@ -70,10 +71,11 @@ label{display:block;margin-bottom:8px}label.check{display:flex;justify-content:c
 <label class="check"><input name="stock" type="checkbox">Has stock</label>
 <div class="row"><button>Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
 </form></dialog>
+<dialog id="pick"><h2>Choose accounts</h2><div id="opts" class="blocks"></div><p><button id="done">Done</button></p></dialog>
 <script>
 const $=id=>document.getElementById(id),form=$('form'),F=form.elements;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
-const fix=l=>l.map(i=>{if(i.status==='Stock')i.stock=true;i.status={Active:'Live',Pending:'Live',Stock:'Listing'}[i.status]||i.status;return i});
+const fix=l=>l.map(i=>{if(i.status==='Stock')i.stock=true;i.status={Active:'Live',Pending:'Live',Stock:'Listing'}[i.status]||i.status;i.accs=i.accs||(i.account?[i.account]:[]);delete i.account;return i});
 let items=fix(read('fbm-listings')),accounts=read('fbm-accounts'),editing=null,sx=0,sy=0;
 const save=()=>{try{localStorage.setItem('fbm-listings',JSON.stringify(items));localStorage.setItem('fbm-accounts',JSON.stringify(accounts))}catch(e){alert('Storage is full, so this change was not saved. Save a backup and delete old items.')}render()};
 const R=n=>'R '+Math.round(n).toLocaleString('en-ZA');
@@ -83,7 +85,7 @@ const hash=()=>location.hash.slice(1);
 function tile(i,page){
  const id=esc(i.id),edit=page==='listings'||page==='live';
  const pic=/^data:image\//.test(i.img)?`<img src="${esc(i.img)}" alt="">`:'No photo';
- const acc=accounts.length?`<select data-acc="${id}" aria-label="Account"><option value="">+ Account</option>${accounts.map(a=>`<option ${a===i.account?'selected':''}>${esc(a)}</option>`).join('')}</select>`:`<a href="#accounts"><small>+ Add account</small></a>`;
+ const acc=accounts.length?`<button data-acc="${id}">${i.accs.length?esc(i.accs.join(', ')):'+ Account'}</button>`:`<a href="#accounts"><small>+ Add account</small></a>`;
  return `<div class="tile"><button class="pic" ${edit?`data-edit="${id}"`:''}>${pic}${i.stock?'<em>In stock</em>':''}</button><b>${esc(i.title)}</b>
  <small>${i.status==='Sold'?'Sold '+R(got(i)):R(i.price)}</small>
  ${page==='listings'?`<button data-live="${id}">Go live</button>${acc}`:''}
@@ -107,11 +109,11 @@ function render(){
  $('heading').textContent=page==='acc'?name:{listings:'Listings',live:'Live',sold:'Sold',accounts:'Accounts'}[page]||'';
  $('list').className=page==='accounts'?'blocks':'grid';
  if(page==='accounts'){
-  $('list').innerHTML=accounts.map((a,k)=>{const m=s=>items.filter(i=>i.account===a&&i.status===s).length;return `<a class="block" href="#acc-${k}">${esc(a)}<span>${m('Live')} live, ${m('Sold')} sold</span></a>`}).join('');
+  $('list').innerHTML=accounts.map((a,k)=>{const m=s=>items.filter(i=>i.accs.includes(a)&&i.status===s).length;return `<a class="block" href="#acc-${k}">${esc(a)}<span>${m('Live')} live, ${m('Sold')} sold</span></a>`}).join('');
   return;
  }
  const q=$('q').value.toLowerCase(),want={listings:'Listing',live:'Live',sold:'Sold'}[page];
- const show=items.filter(i=>(page==='acc'?i.account===name&&i.status!=='Listing':i.status===want)&&String(i.title).toLowerCase().includes(q));
+ const show=items.filter(i=>(page==='acc'?i.accs.includes(name)&&i.status!=='Listing':i.status===want)&&String(i.title).toLowerCase().includes(q));
  $('list').innerHTML=show.reverse().map(i=>tile(i,page)).join('')||'<p>Nothing here yet.</p>';
 }
 const soldBox=()=>{const s=F.status.value==='Sold';$('soldWrap').hidden=!s;if(s&&F.soldFor.value==='')F.soldFor.value=F.price.value};
@@ -134,7 +136,7 @@ form.onsubmit=async e=>{
  if(f)try{d.img=await shrink(f)}catch(x){alert('That photo could not be read.')}
  if(!$('dlg').open)return;
  $('dlg').close();
- if(target)Object.assign(target,d);else items.push({id:String(Date.now()),account:'',...d});
+ if(target)Object.assign(target,d);else items.push({id:String(Date.now()),accs:[],...d});
  save();
 };
 $('add').onclick=()=>openForm(null);
@@ -142,23 +144,27 @@ $('cancel').onclick=()=>$('dlg').close();
 $('del').onclick=()=>{if(confirm('Delete this listing?')){items=items.filter(x=>x!==editing);$('dlg').close();save()}};
 $('list').onclick=e=>{
  const el=e.target.closest('button');if(!el)return;
- const d=el.dataset,i=items.find(x=>x.id===(d.edit||d.live||d.sell||d.restore));
+ const d=el.dataset,i=items.find(x=>x.id===(d.edit||d.live||d.sell||d.restore||d.acc));
  if(!i)return;
+ if(d.acc){picking=i;showPick();return $('pick').showModal()}
  if(d.edit)return openForm(i);
  if(d.sell)return openForm(i,'Sold');
  if(d.live)i.status='Live';
  if(d.restore){i.status='Listing';i.soldFor=''}
  save();
 };
-$('list').onchange=e=>{const i=items.find(x=>x.id===e.target.dataset.acc);if(i){i.account=e.target.value;save()}};
+let picking;
+function showPick(){$('opts').innerHTML=accounts.map((a,k)=>{const on=picking.accs.includes(a);return `<button data-k="${k}" aria-pressed="${on}">${on?'✓ ':''}${esc(a)}</button>`}).join('')}
+$('opts').onclick=e=>{const a=accounts[e.target.dataset.k];if(a===undefined)return;picking.accs=picking.accs.includes(a)?picking.accs.filter(x=>x!==a):[...picking.accs,a];save();showPick()};
+$('done').onclick=()=>$('pick').close();
 $('accForm').onsubmit=e=>{e.preventDefault();const n=$('accName').value.trim();if(n&&!accounts.includes(n))accounts.push(n);$('accName').value='';save()};
-$('rm').onclick=()=>{const n=accounts[+hash().slice(4)];if(confirm('Remove the account '+n+'? Its listings stay.')){accounts=accounts.filter(a=>a!==n);items.forEach(i=>{if(i.account===n)i.account=''});location.hash='accounts';save()}};
+$('rm').onclick=()=>{const n=accounts[+hash().slice(4)];if(confirm('Remove the account '+n+'? Its listings stay.')){accounts=accounts.filter(a=>a!==n);items.forEach(i=>i.accs=i.accs.filter(a=>a!==n));location.hash='accounts';save()}};
 $('q').oninput=render;
 onhashchange=()=>{$('q').value='';render();scrollTo(0,0)};
 ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
 ontouchend=e=>{
  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,h=hash();
- if($('dlg').open||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
+ if($('dlg').open||$('pick').open||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
  if(dx<0&&!h)location.hash='accounts';else if(dx>0&&h)location.hash=h.startsWith('acc-')?'accounts':'';
 };
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({items,accounts})],{type:'application/json'}));a.download='listings-backup-'+Date.now()+'.json';a.click()};
